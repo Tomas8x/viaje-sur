@@ -1,0 +1,43 @@
+:root{color-scheme:light;--ink:#14232a;--soft:#56656c;--line:#d5dde0;--lago:#123f4f;--rojo:#b3202c;--serif:"Source Serif 4",Georgia,serif;--sans:"Source Sans 3",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 var(--sans);overflow-x:clip}
+h1,h2,h3,p,ul,figure{margin:0;padding:0;text-wrap:pretty}ul{list-style:none}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.1}
+h1{font-size:clamp(40px,7vw,68px);letter-spacing:-.015em}h2{font-size:clamp(28px,3.4vw,36px)}h3{font-size:21px}
+a{color:var(--lago);text-underline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--rojo);outline-offset:2px}
+.in{width:100%;max-width:1240px;margin:auto;padding-inline:max(4vw,16px)}
+header{position:relative;background:var(--lago);color:#fff;height:clamp(230px,40vh,400px);display:flex;align-items:end}
+header img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+header::after{content:"";position:absolute;inset:0;background:linear-gradient(#0a2a3600 20%,#0a2a36dd)}
+header .in{position:relative;z-index:1;padding-bottom:22px}header p{font-size:19px;margin-top:6px}
+#dias{position:sticky;top:0;z-index:5;background:var(--lago);color:#fff;display:flex;overflow-x:auto;scrollbar-width:none}
+#dias button{flex:1 0 58px;min-height:64px;border:0;background:none;font:600 22px/1.1 var(--serif);border-top:4px solid transparent}
+#dias small{display:block;font:400 15px/1.2 var(--sans);color:#d5e3e8}
+#dias [aria-pressed=true]{background:#fff;color:var(--ink);border-top-color:var(--rojo)}#dias [aria-pressed=true] small{color:var(--soft)}
+#dia{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px 40px;padding-block:32px 48px}
+figure{margin-bottom:18px}figure img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}figcaption{font-size:14px;color:var(--soft);padding-top:5px}
+.info h2{margin-bottom:8px}.info p+p{margin-top:8px}
+.boton{display:inline-flex;align-items:center;min-height:50px;background:var(--rojo);color:#fff;padding:8px 22px;font-weight:600;text-decoration:none;margin-top:18px}
+.mapa{position:relative;min-height:480px;display:flex;flex-direction:column}
+#mapa{flex:1;display:grid;background:#e6eef0}#mapa iframe{border:0;width:100%;height:100%;min-height:440px}#mapa p{padding:28px;align-self:center;max-width:46ch}
+#volver{min-height:48px;border:0;background:var(--lago);color:#fff}
+.puntos{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;border-top:1px solid var(--ink)}
+.puntos li{border-bottom:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;align-items:center;gap:4px 18px}
+.puntos label{display:flex;gap:14px;align-items:flex-start;cursor:pointer;font-size:16px;line-height:1.35;color:var(--soft)}
+.puntos b{display:block;font:600 19px/1.25 var(--serif);color:var(--ink)}
+.puntos input{flex:none;width:24px;height:24px;margin:2px 0 0;accent-color:var(--lago)}
+.puntos input:checked+span b{color:var(--soft);text-decoration:line-through}
+.puntos div{display:flex;gap:8px;flex:none}
+.puntos a,.puntos button{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--lago);background:#fff;color:var(--lago);text-decoration:none;font-size:16px}
+.puntos a{background:var(--lago);color:#fff}
+.banda{background:var(--lago);color:#fff;padding-block:44px}.banda p{color:#d5e3e8;margin-top:6px}.banda a{color:#fff;display:flex;align-items:center;min-height:44px}
+#util{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 32px;margin-top:24px}#util h3{border-top:1px solid #ffffff66;padding:12px 0 4px}
+.falta{padding-block:44px}.falta ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin-top:20px}.falta li{border-top:1px solid var(--line);padding:16px 0 20px}.falta li p{color:var(--soft);margin-top:4px}
+footer{font-size:14px;color:var(--soft);padding-block:8px 40px}
+@media(max-width:800px){
+#dia{grid-template-columns:minmax(0,1fr);gap:22px;padding-top:20px}.mapa{min-height:420px}#mapa iframe{min-height:400px}
+.puntos,.falta ul{grid-template-columns:minmax(0,1fr)}#util{grid-template-columns:1fr 1fr}.boton{display:flex;justify-content:center}
+}
+@media(max-width:520px){.puntos li{flex-direction:column;align-items:stretch}.puntos div>*{flex:1;justify-content:center}}
