@@ -27,7 +27,7 @@ nav.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===
 const b=$('#p'+i);nav.scrollLeft=b.offsetLeft-(nav.clientWidth-b.clientWidth)/2;pintarMapa()};
 nav.addEventListener('click',ev=>{const b=ev.target.closest('[data-i]');if(b){elegir(+b.dataset.i);scrollTo(0,0)}});
 $('#acts').addEventListener('click',ev=>{const b=ev.target.closest('[data-ver]');if(!b)return;act=act===+b.dataset.ver?-1:+b.dataset.ver;pintarMapa();
-if(innerWidth<900)$('#lado').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+const r=$('#mapa').getBoundingClientRect();if(r.top<56||r.bottom>innerHeight)$('#lado').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 addEventListener('online',pintarMapa);
 
 /* Durante el viaje abre en la localidad del día */
