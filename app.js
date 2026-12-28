@@ -1,48 +1,44 @@
 {
-const $=s=>document.querySelector(s),e=encodeURIComponent;
-const ir=(q,id)=>`https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${e(q)}${id?'&destination_place_id='+id:''}`;
-const buscar=q=>`https://www.google.com/maps/search/?api=1&query=${e(q)}`;
-const abrirRuta=([a,b,...m])=>`https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${e(a)}&destination=${e(b)}${m.length?'&waypoints='+e(m.join('|')):''}`;
-const mapaRuta=([a,b,...m])=>`https://www.google.com/maps?output=embed&hl=es&dirflg=d&saddr=${e(a)}&daddr=${[...m,b].map(e).join('+to:')}`;
-const mapaPunto=(q,z)=>`https://www.google.com/maps?output=embed&hl=es&z=${z}&q=${e(q)}`;
-const link=(u,t,c='')=>`<a class="${c}" href="${u}" target="_blank" rel="noopener">${t}</a>`;
+const $=s=>document.querySelector(s),e=encodeURIComponent,G='https://www.google.com/maps';
+const ir=([,q,id])=>`${G}/dir/?api=1&travelmode=driving&destination=${e(q)}${id?'&destination_place_id='+id:''}`;
+const recorrido=([a,b,...m])=>`${G}/dir/?api=1&travelmode=driving&origin=${e(a)}&destination=${e(b)}${m.length?'&waypoints='+e(m.join('|')):''}`;
+const enPunto=(q,z)=>`${G}?output=embed&hl=es&z=${z}&q=${e(q)}`;
+const enRuta=([a,b,...m])=>`${G}?output=embed&hl=es&dirflg=d&saddr=${e(a)}&daddr=${[...m,b].map(e).join('+to:')}`;
+const base=p=>p.ruta?{ver:enRuta(p.ruta),abrir:recorrido(p.ruta),t:'Abrir recorrido'}:{ver:enPunto(p.zona,13),abrir:ir(['',p.zona]),t:'Cómo llegar'};
 
-/* Lo ya visitado se guarda en cada celular */
-let vistos;try{vistos=JSON.parse(localStorage.getItem('sur-vistos'))||[]}catch{vistos=[]}
-const guardar=()=>{try{localStorage.setItem('sur-vistos',JSON.stringify(vistos))}catch{}};
+$('#paradas').innerHTML=PARADAS.map((p,i)=>`<article data-i="${i}"><img src="fotos/${p.foto}.jpg" alt=""><div class="txt"><p>${p.f}</p><h2>${p.n}</h2></div>
+<div class="puntos">${p.puntos.map((x,k)=>`<button type="button" id="p${i}-${k}" data-k="${k}" aria-pressed="false">${x[0]}</button>`).join('')}</div>
+<a class="abrir" target="_blank" rel="noopener"></a></article>`).join('')+'<a class="cred" href="creditos.html">Fotos</a>';
+const tira=$('#paradas'),T=[...tira.querySelectorAll('article')];
 
-const hoy=new Date(),faltan=Math.round((new Date(2027,1,5)-new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()))/864e5);
-const enViaje=faltan<=0&&faltan>=-8;
-if(faltan>0)$('#cuando').textContent+=faltan===1?'. Salen mañana':`. Faltan ${faltan} días`;
-let i=0;
-const h=+location.hash.replace('#dia-','');
-if(DIAS.some(x=>x.d===h))i=DIAS.findIndex(x=>x.d===h);else if(enViaje)i=-faltan;
+/* Cada mapa ya visto queda cargado, así volver a una tarjeta es inmediato */
+const mapas={};
+const mostrar=(src,t)=>{const c=$('#mapa');
+if(!navigator.onLine&&!mapas[src]){c.dataset.sin='';Object.values(mapas).forEach(f=>f.hidden=true);return}
+delete c.dataset.sin;
+if(!mapas[src]){const f=document.createElement('iframe');f.src=src;f.title='Google Maps: '+t;f.allowFullscreen=true;f.referrerPolicy='no-referrer-when-downgrade';c.append(f);mapas[src]=f}
+Object.entries(mapas).forEach(([k,f])=>f.hidden=k!==src)};
 
-$('#dias').innerHTML=DIAS.map((x,j)=>`<button type="button" id="b${x.d}" data-dia="${j}"><small>${enViaje&&j===-faltan?'hoy':x.s}</small>${x.d}</button>`).join('');
+let sel=-1,punto=-1;
+const pintar=()=>{const p=PARADAS[sel],x=p.puntos[punto],b=base(p);
+mostrar(x?enPunto(x[1],14):b.ver,x?x[0]:p.n);
+T.forEach((a,j)=>{const act=j===sel,bb=base(PARADAS[j]),l=a.querySelector('.abrir');a.classList.toggle('on',act);
+l.href=act&&x?ir(x):bb.abrir;l.textContent=act&&x?'Ir a '+x[0]:bb.t;
+a.querySelectorAll('[data-k]').forEach((c,k)=>c.setAttribute('aria-pressed',act&&k===punto))})};
+const elegir=(i,k=-1)=>{if(i===sel&&k===punto)return;sel=i;punto=k;pintar()};
+const centrar=(i,suave=true)=>tira.scrollTo({left:T[i].offsetLeft-(tira.clientWidth-T[i].offsetWidth)/2,behavior:suave&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'instant'});
+const alCentro=()=>{const c=tira.scrollLeft+tira.clientWidth/2,d=T.map(a=>Math.abs(a.offsetLeft+a.offsetWidth/2-c));return d.indexOf(Math.min(...d))};
 
-const poner=(src,q)=>{const c=$('#mapa');c.innerHTML=navigator.onLine?`<iframe title="Google Maps: ${q}" src="${src}" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>`:'<p>Sin señal no se ve el mapa. Los botones igual abren la app de Google Maps, que funciona si descargaron la zona.</p>'};
-const base=x=>x.ruta?poner(mapaRuta(x.ruta),x.n):poner(mapaPunto(x.zona,12),x.n);
+let reloj;
+tira.addEventListener('scroll',()=>{clearTimeout(reloj);reloj=setTimeout(()=>{const i=alCentro();if(i!==sel)elegir(i)},180)});
+tira.addEventListener('click',ev=>{const a=ev.target.closest('article');if(!a||ev.target.closest('.abrir'))return;const i=+a.dataset.i,b=ev.target.closest('[data-k]');
+elegir(i,b&&!(i===sel&&+b.dataset.k===punto)?+b.dataset.k:-1);centrar(i)});
+addEventListener('keydown',ev=>{const d={ArrowRight:1,ArrowLeft:-1}[ev.key];if(d&&PARADAS[sel+d]){ev.preventDefault();elegir(sel+d);centrar(sel)}});
+addEventListener('resize',()=>centrar(sel,false));
+addEventListener('online',()=>pintar());
 
-const dibujar=()=>{const x=DIAS[i],f=FOTOS[x.foto],P=PUNTOS[x.p]||[];
-$('#dia').innerHTML=`<div class="info"><figure><img src="fotos/${x.foto}.jpg" alt="${f[0]}"><figcaption>${f[0]}</figcaption></figure>
-<h2>${x.n}</h2><p>${x.t}</p>${x.duerme?`<p><b>Dormimos en:</b> ${link(ir(x.duerme),x.duerme)}</p>`:''}
-${link(x.ruta?abrirRuta(x.ruta):buscar(x.zona),x.ruta?'Abrir el recorrido en Google Maps':'Abrir la zona en Google Maps','boton')}</div>
-<div class="mapa"><div id="mapa"></div>${P.length?'<button type="button" id="volver" hidden>Volver al mapa del día</button>':''}</div>
-${P.length?`<ul class="puntos">${P.map((p,k)=>`<li><label><input type="checkbox" id="v-${x.p}-${k}" data-v="${p[0]}" ${vistos.includes(p[0])?'checked':''}><span><b>${p[0]}</b>${p[1]}</span></label><div><button type="button" data-ver="${k}">Ver en el mapa</button>${link(ir(p[2],p[3]),'Ir')}</div></li>`).join('')}</ul>`:''}`;
-base(x);
-document.querySelectorAll('#dias button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
-const b=$('#b'+x.d),n=$('#dias');n.scrollLeft=b.offsetLeft-n.clientWidth/2+b.clientWidth/2};
-
-$('#dias').addEventListener('click',ev=>{const b=ev.target.closest('[data-dia]');if(!b)return;i=+b.dataset.dia;history.replaceState(null,'','#dia-'+DIAS[i].d);dibujar()});
-$('#dia').addEventListener('click',ev=>{const b=ev.target.closest('[data-ver],#volver');if(!b)return;
-if(b.id==='volver'){base(DIAS[i]);b.hidden=true;return}
-const p=PUNTOS[DIAS[i].p][+b.dataset.ver];poner(mapaPunto(p[2],14),p[0]);$('#volver').hidden=false;$('#mapa').scrollIntoView({block:'center'})});
-$('#dia').addEventListener('change',ev=>{const n=ev.target.dataset.v;if(!n)return;vistos=vistos.filter(v=>v!==n);if(ev.target.checked)vistos.push(n);guardar()});
-addEventListener('online',dibujar);
-
-$('#util').innerHTML=LUGARES.map(([n,q])=>`<div><h3>${n}</h3>${UTIL.map(u=>link(buscar(u+' en '+q),u)).join('')}</div>`).join('');
-$('#falta').innerHTML=FALTA.map(([t,d])=>`<li><h3>${t}</h3><p>${d}</p></li>`).join('');
-$('#creditos').innerHTML='Fotos de Wikimedia Commons. '+Object.values(FOTOS).map(f=>`${f[0]}: ${f[2]?link('https://commons.wikimedia.org/wiki/'+encodeURI(f[2]),f[1]):f[1]}`).join('. ')+'.';
-dibujar();
-if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+/* Durante el viaje abre en la parada del día */
+const h=new Date(),dia=h.getFullYear()===2027&&h.getMonth()===1&&h.getDate()<=13?h.getDate():0;
+elegir(Math.max(0,PARADAS.findLastIndex(p=>p.desde<=dia)));centrar(sel,false);
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
