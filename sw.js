@@ -1,5 +1,5 @@
 /* Guarda la página y las fotos para verlas sin señal. Con señal siempre busca la versión nueva. */
-const C='sur-6',W='https://commons.wikimedia.org/wiki/Special:FilePath/';
+const C='sur-7',W='https://commons.wikimedia.org/wiki/Special:FilePath/';
 const F=['./','index.html','creditos.html','estilo.css','datos.js','app.js','manifest.json','icono-192.png','fotos/portada.jpg','fotos/angostura.jpg','fotos/falkner.jpg'];
 addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));skipWaiting()});
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));

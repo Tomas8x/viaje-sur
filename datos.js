@@ -6,7 +6,7 @@
 const NQ=', Neuquén, Argentina';
 const AERO='Aeropuerto Internacional Teniente Luis Candelaria, Bariloche',VLA='Villa La Angostura'+NQ,TRA='Villa Traful'+NQ,SMA='San Martín de los Andes'+NQ,BAR='San Carlos de Bariloche, Río Negro, Argentina';
 const PARADAS=[
-{n:'La Angostura',f:'5 al 9 de febrero',desde:5,ruta:[AERO,VLA],comer:{excl:[
+{n:'La Angostura',f:'6 al 9 de febrero',desde:6,ruta:[AERO,VLA],comer:{excl:[
 ['Celi Deli','Panadería, tartas, pastas y chipá para llevar. Arrayanes 256. Cierra los domingos.','ChIJN_a2G0C_EJYRex64D2et3co'],
 ['Green Food Angostura','Viandas caseras en el puerto, al lado de Bahía Mansa. Confirmar antes que sigan abiertos.']],
 opc:[['Viejos Tiempos'],['Café Antibes'],['Parrilla Chop Chop','ChIJVToF2lu_EJYRUIiWNdBsJ-Q'],['Tinto Bistró','ChIJiagvwjK_EJYREi7Fep82Llc'],['Amelie Fondue y Restó'],['El Pamperito'],['Poniente Patagonia']]},
@@ -44,4 +44,4 @@ acts:[
 opc:[['Chimi Bar de Choris','ChIJQfsNZW17GpYRXDlZ2WzvEKo']]},
 acts:[
 {n:'Cerro Campanario',d:'Aerosilla hasta un mirador del Nahuel Huapi, si llegan con tiempo.',q:'Cerro Campanario, Bariloche',foto:'View from Cerro Campanario - Flickr - Los Paseos.jpg'},
-{n:'Al aeropuerto',d:'Unos 15 km desde el centro, para el vuelo del sábado 13.',q:AERO,foto:'fotos/portada.jpg',sinFotos:true}]}];
+{n:'Al aeropuerto',d:'Unos 15 km desde el centro. El sábado 13 conviene llegar a las 20: el auto se devuelve a las 20:30 y el vuelo sale a las 22.',q:AERO,foto:'fotos/portada.jpg',sinFotos:true}]}];
